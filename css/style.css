@@ -32,6 +32,7 @@ header .in{display:flex;align-items:center;gap:22px;min-height:84px;max-width:13
 #stat{display:flex;align-items:center;gap:9px;font-weight:500;color:var(--c)}#stat::before,#kv::before{content:"";width:11px;height:11px;border-radius:50%;background:currentColor;flex:none}
 #clk{border-left:1px solid var(--line);padding-left:22px;font-variant-numeric:tabular-nums;line-height:1.35}#clk small{display:block;color:var(--dim);font-size:14px}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;max-width:1240px;margin:auto;padding:24px max(16px,3vw);align-items:stretch;min-height:calc(100vh - 190px);align-content:center}
+.cards > .lab-shortcut{grid-column:1 / -1;margin:0;align-self:start}
 .cards h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 article{display:flex;flex-direction:column;align-items:center;gap:14px;padding:22px 24px 16px;border:1px solid rgba(150,190,225,.32);border-radius:16px;background:linear-gradient(rgba(4,11,23,.62),rgba(4,11,23,.5))}
 .e{--c:#5fe59b}.k{--c:var(--safe)}.u{--c:#33c8fb}
