@@ -10,6 +10,6 @@
     "build": "node scripts/build.mjs",
     "start": "node scripts/serve.mjs",
     "test": "node --test",
-    "check": "node --check js/engine.js && node --check js/app.js"
+    "check": "node --check js/engine.js && node --check js/app.js && node --check h200/lab-core.js && node --check h200/lab.js && node --check h200/holo.js"
   }
 }

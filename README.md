@@ -1,3 +1,7 @@
+## H200 holographic fleet lab
+
+Open `/h200/lab.html` from the Overview link. Imported scenario calculations from the local qhub-demo lab, with an original rotating wireframe chip/tetrahedron, drag and keyboard-accessible rotation controls, pause/reset, and reduced-motion support. The illustration is not a physical chip layout. All energy outputs remain assumptions, not measured results or hardware control. No original branded artwork or private references are deployed.
+
 # QHUB:R — local development and Render
 
 This repository preserves the supplied browser dashboard and its calculations.
@@ -39,7 +43,7 @@ PORT overrides the local port; HOST overrides the default loopback interface.
 No start command or paid GPU service is needed for this static dashboard.
 Navigation uses URL hashes, so no SPA rewrite is needed. Google Fonts is the
 only external presentation dependency; the CSS has local fallback fonts.
-The build copies only the four public dashboard files into dist.
+The build copies only the explicitly allowlisted public dashboard and H200 lab files into dist.
 Render Blueprint fields checked against https://render.com/docs/blueprint-spec.
 
 ## Scope and safety

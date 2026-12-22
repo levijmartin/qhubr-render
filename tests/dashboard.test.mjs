@@ -28,13 +28,13 @@ test('default orbit and simulated power remain finite', () => {
 });
 test('build and HTTP routes serve only public dashboard files', async () => {
   await build();
-  assert.deepEqual((await readdir(new URL('../dist/', import.meta.url))).sort(), ['css','data','index.html','js']);
+  assert.deepEqual((await readdir(new URL('../dist/', import.meta.url))).sort(), ['css','data','h200','index.html','js']);
   assert.deepEqual(await readdir(new URL('../dist/data/', import.meta.url)), []);
   const server = createServer();
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   const base = 'http://127.0.0.1:' + server.address().port;
   try {
-    for (const [path, mime] of [['/','text/html'],['/css/style.css','text/css'],['/js/engine.js','text/javascript'],['/js/app.js','text/javascript']]) {
+    for (const [path, mime] of [['/','text/html'],['/css/style.css','text/css'],['/js/engine.js','text/javascript'],['/js/app.js','text/javascript'],['/h200/lab.html','text/html'],['/h200/holo.js','text/javascript'],['/h200/lab-core.js','text/javascript'],['/h200/holo.css','text/css'],['/h200/chip-background.svg','image/svg+xml']]) {
       const res = await fetch(base + path); assert.equal(res.status, 200);
       assert.ok(res.headers.get('content-type').startsWith(mime));
       assert.ok((await res.text()).length > 100);

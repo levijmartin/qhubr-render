@@ -9,6 +9,7 @@ const files = new Map([
   ['/js/engine.js', ['js/engine.js', 'text/javascript; charset=utf-8']],
   ['/js/app.js', ['js/app.js', 'text/javascript; charset=utf-8']],
 ]);
+for (const file of ["lab.html","lab.js","lab-core.js","style.css","lab.css","chip-background.svg","holo.css","holo.js"]) {const ext=file.split('.').pop();files.set('/h200/'+file,['h200/'+file,({html:'text/html',js:'text/javascript',css:'text/css',svg:'image/svg+xml'})[ext]+'; charset=utf-8']);}
 export function createServer() {
   return http.createServer(async (req, res) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
