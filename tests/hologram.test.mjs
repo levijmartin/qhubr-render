@@ -5,7 +5,7 @@ import {readFile} from 'node:fs/promises';
 const source=(await readFile(new URL('../h200/holo.js',import.meta.url),'utf8')).replace(/^import .*;\r?\n/,'');
 function setup(still){
  let callback;let arcs=0;
- const ctx=new Proxy({createRadialGradient:()=>({addColorStop(){}}),arc(...args){assert.ok(args.every(Number.isFinite));arcs++;}}, {get:(o,k)=>k in o?o[k]:(()=>{})});
+ const ctx=new Proxy({createRadialGradient:()=>({addColorStop(){}}),arc(...args){assert.ok(args.every(Number.isFinite));arcs++;},ellipse(...args){assert.ok(args.every(Number.isFinite));},moveTo(...args){assert.ok(args.every(Number.isFinite));},lineTo(...args){assert.ok(args.every(Number.isFinite));}}, {get:(o,k)=>k in o?o[k]:(()=>{})});
  const elements=new Map();
  const get=id=>{if(!elements.has(id))elements.set(id,{value:'1',setAttribute(){},addEventListener(){},getContext:()=>ctx});return elements.get(id);};
  const document={hidden:false,getElementById:get,addEventListener(){}};
