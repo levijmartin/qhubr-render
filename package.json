@@ -1,0 +1,15 @@
+{
+  "name": "qhubr-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "QHUB:R browser research dashboard",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "node scripts/serve.mjs",
+    "test": "node --test",
+    "check": "node --check js/engine.js && node --check js/app.js"
+  }
+}

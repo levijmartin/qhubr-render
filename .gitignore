@@ -1,0 +1,10 @@
+dist/
+node_modules/
+private-reference/
+data/h200.json
+data/*.tmp
+.env
+.env.*
+__pycache__/
+*.pyc
+.DS_Store
