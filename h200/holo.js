@@ -31,18 +31,51 @@ function energyCore(pyramid){
  for(const {a,b} of faces){
   const shade=(depth(a)+depth(b))/2;
   surface([apex,a,b],shade>0?'#101c29':'#07111d','#d5a957');
-  // Fine etched circuit bands remain attached to the rotating solid faces.
-  for(let row=1;row<19;row++){
-   const t=row/19,left=mix(apex,a,t),right=mix(apex,b,t);
-   line(left,right,row%3===0?'#8c713f':'#32404a');
-   for(let col=0;col<row;col++){
-    const u=(col+.25)/row,v=(col+.7)/row;
-    const p=mix(left,right,u),q=mix(left,right,v);
-    const next=mix(mix(apex,a,Math.min(1,t+.035)),mix(apex,b,Math.min(1,t+.035)),v);
-    line(p,q,(row+col)%4===0?'#d3a95d':'#65583e');
-    line(q,next,'#897044');
+  // Face-local material coordinates: details rotate with the silicon, not the screen.
+  const at=(u,t)=>mix(mix(apex,a,t),mix(apex,b,t),u);
+  const patch=(u,t,w,h,fill,stroke)=>surface([at(u,t),at(u+w,t),at(u+w,t+h),at(u,t+h)],fill,stroke);
+  const light=.5+.5*Math.cos(angle+Math.atan2(a[2]+b[2],a[0]+b[0])-.7);
+  ctx.lineWidth=.55;
+  // Dense lithographic routing lanes, broken into deterministic circuit blocks.
+  for(let row=2;row<24;row++){
+   const t=row/25, count=Math.max(2,Math.floor(row*.8));
+   for(let col=0;col<count;col++){
+    const u=(col+.12)/count,w=.72/count,seed=(row*17+col*31)%13;
+    const metal='rgba(210,174,101,'+(.22+light*.42)+')';
+    patch(u,t,w,.026,seed%3===0?'#17222c':'#09121b','#39434a');
+    for(let lane=0;lane<3;lane++){
+     const v=u+w*(lane+1)/4;
+     line(at(v,t+.029),at(v,t+.038),metal);
+     line(at(v,t+.038),at(v+w*.1,t+.038),metal);
+    }
+    if(seed%3===0){
+     // Raised dark package, bright bevel and gold contact fingers.
+     patch(u+w*.12,t+.004,w*.72,.017,'#02070d','#68757c');
+     line(at(u+w*.12,t+.004),at(u+w*.84,t+.004),'rgba(190,217,227,'+(.18+light*.5)+')');
+     for(let pin=0;pin<4;pin++){
+      const v=u+w*(.2+pin*.18);
+      line(at(v,t),at(v,t+.004),'#d4b478');
+      line(at(v,t+.021),at(v,t+.027),'#9c804b');
+     }
+    }else{
+     // Copper serpentine traces and solder-mask channels.
+     const v=u+w*.16;
+     line(at(v,t+.006),at(v+w*.5,t+.006),metal);
+     line(at(v+w*.5,t+.006),at(v+w*.5,t+.019),metal);
+     line(at(v+w*.5,t+.019),at(v+w*.15,t+.019),metal);
+     patch(u+w*.77,t+.01,w*.12,.008,'#b5bec3','#4a5359');
+    }
    }
   }
+  // Very fine substrate grain with a stable pattern (no frame-to-frame shimmer).
+  ctx.lineWidth=.35;
+  for(let i=0;i<110;i++){
+   const t=.16+((i*43)%101)/125,u=.04+((i*61)%103)/112;
+   line(at(u,t),at(Math.min(.98,u+.009),t+.001),'rgba(173,198,208,.17)');
+  }
+  // A broad angle-dependent metallic sheen, without an external texture download.
+  surface([apex,a,b],'rgba(151,192,215,'+(.015+light*.055)+')','rgba(213,169,87,.4)');
+
  }
  ctx.shadowColor='#ffd58a';ctx.shadowBlur=9;ctx.lineWidth=1.6;
  for(let i=0;i<4;i++){line(corners[i],corners[(i+1)%4],'#e6b86b');line(apex,corners[i],'#ffdc98');}
