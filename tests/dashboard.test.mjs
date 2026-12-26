@@ -28,7 +28,7 @@ test('default orbit and simulated power remain finite', () => {
 });
 test('build and HTTP routes serve only public dashboard files', async () => {
   await build();
-  assert.deepEqual((await readdir(new URL('../dist/', import.meta.url))).sort(), ['css','data','h200','index.html','js']);
+  assert.deepEqual((await readdir(new URL('../dist/', import.meta.url))).sort(), ['404.html','css','data','h200','index.html','js']);
   assert.deepEqual(await readdir(new URL('../dist/data/', import.meta.url)), []);
   const server = createServer();
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
@@ -39,8 +39,15 @@ test('build and HTTP routes serve only public dashboard files', async () => {
       assert.ok(res.headers.get('content-type').startsWith(mime));
       assert.ok((await res.text()).length > 100);
     }
-    for (const path of ['/python/h200_collector.py','/.git/config','/.env','/data/h200.json','/private-reference/design/1-dashboard.jpg','/unknown'])
-      assert.equal((await fetch(base + path)).status, 404);
+    for (const path of ['/python/h200_collector.py','/.git/config','/.env','/data/h200.json','/private-reference/design/1-dashboard.jpg','/unknown']) {
+      const res = await fetch(base + path);
+      assert.equal(res.status, 404);
+      if (path === '/unknown') {
+        const body = await res.text();
+        assert.ok(body.includes('Page not found'));
+        assert.ok(body.includes('QHUB:R dashboard'));
+      }
+    }
     assert.equal((await fetch(base, {method:'POST'})).status, 405);
     assert.equal((await fetch(base, {method:'HEAD'})).status, 200);
   } finally { await new Promise(resolve => server.close(resolve)); }
