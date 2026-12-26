@@ -20,6 +20,25 @@ function chipTexture(){
  for(const x of [-.87,.87])for(const z of [-.87,.87])tile(x-.035,z-.035,.07,.07,'#efc37b');
  ctx.shadowColor='#44ccff';ctx.shadowBlur=12;ctx.lineWidth=2;
 }
+// Restore the conceptual H200 package without replacing the new scene styling.
+function chipPackage(){
+ ctx.save();
+ chipTexture();
+ ctx.shadowColor='#44ccff';ctx.shadowBlur=12;ctx.lineWidth=2;
+ const base=[[-1,0,-1],[1,0,-1],[1,0,1],[-1,0,1]];
+ const lower=p=>[p[0],p[1]-.22,p[2]];
+ for(let i=0;i<4;i++){
+  line(base[i],base[(i+1)%4]);
+  line(lower(base[i]),lower(base[(i+1)%4]));
+  line(base[i],lower(base[i]));
+ }
+ for(let i=-4;i<=4;i++){
+  const k=i*.18;
+  line([k,0,-1],[k,0,-1.3]);line([k,0,1],[k,0,1.3]);
+  line([-1,0,k],[-1.3,0,k]);line([1,0,k],[1.3,0,k]);
+ }
+ ctx.restore();
+}
 function energyCore(pyramid){
  // Reference-inspired artwork, independent of the numerical tetrahedron checks.
  const apex=pyramid[0], corners=pyramid.slice(1);
@@ -153,6 +172,8 @@ function draw(){
  ctx.save();ctx.translate(0,536.25);ctx.scale(1,-.65);ctx.globalAlpha=.12;
  surface([pyramid[0],pyramid[1],pyramid[2]],'#0a1721','#b88637');
  surface([pyramid[0],pyramid[2],pyramid[3]],'#0a1721','#b88637');ctx.restore();
+ // Package overlays floor/reflection; pyramid overlays the package surface.
+ chipPackage();
  energyCore(pyramid);
  const corners=pyramid.slice(1);
  ctx.shadowColor='#ffad32';ctx.shadowBlur=16;ctx.lineWidth=3;
