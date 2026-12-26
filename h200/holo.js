@@ -30,7 +30,7 @@ function energyCore(pyramid){
  const mix=(a,b,t)=>a.map((v,k)=>v+(b[k]-v)*t);
  for(const {a,b} of faces){
   const shade=(depth(a)+depth(b))/2;
-  surface([apex,a,b],shade>0?'#101c29':'#07111d','#d5a957');
+  surface([apex,a,b],shade>0?'#080a0e':'#020305','#d5a957');
   // Face-local material coordinates: details rotate with the silicon, not the screen.
   const at=(u,t)=>mix(mix(apex,a,t),mix(apex,b,t),u);
   const patch=(u,t,w,h,fill,stroke)=>surface([at(u,t),at(u+w,t),at(u+w,t+h),at(u,t+h)],fill,stroke);
@@ -41,8 +41,8 @@ function energyCore(pyramid){
    const t=row/25, count=Math.max(2,Math.floor(row*.8));
    for(let col=0;col<count;col++){
     const u=(col+.12)/count,w=.72/count,seed=(row*17+col*31)%13;
-    const metal='rgba(210,174,101,'+(.22+light*.42)+')';
-    patch(u,t,w,.026,seed%3===0?'#17222c':'#09121b','#39434a');
+    const metal='rgba(238,184,75,'+(.38+light*.48)+')';
+    patch(u,t,w,.026,seed%3===0?'#101115':'#040609','#514024');
     for(let lane=0;lane<3;lane++){
      const v=u+w*(lane+1)/4;
      line(at(v,t+.029),at(v,t+.038),metal);
@@ -107,15 +107,63 @@ function energyCore(pyramid){
  ctx.shadowBlur=0;ctx.fillStyle='#bafaff';ctx.textAlign='center';ctx.font='12px monospace';ctx.fillText('QHUB PYRAMID / CONCEPT',500,407);
  ctx.shadowColor='#44ccff';ctx.shadowBlur=12;ctx.lineWidth=2;
 }
-function draw(){ctx.clearRect(0,0,1000,500);ctx.lineWidth=1;ctx.shadowBlur=0;
- for(let i=-5;i<=5;i++){line([i*.5,-.35,-2.5],[i*.5,-.35,2.5],'#174057');line([-2.5,-.35,i*.5],[2.5,-.35,i*.5],'#174057');}
- ctx.shadowColor='#44ccff';ctx.shadowBlur=12;ctx.lineWidth=2;
- chipTexture();
- const base=[[-1,0,-1],[1,0,-1],[1,0,1],[-1,0,1]];
- for(let i=0;i<4;i++){line(base[i],base[(i+1)%4]);line(base[i].map((v,j)=>j===1?v-.22:v),base[(i+1)%4].map((v,j)=>j===1?v-.22:v));line(base[i],base[i].map((v,j)=>j===1?v-.22:v));}
- for(let i=-4;i<=4;i++){const k=i*.18;line([k,0,-1],[k,0,-1.3]);line([k,0,1],[k,0,1.3]);line([-1,0,k],[-1.3,0,k]);line([1,0,k],[1.3,0,k]);}
+// Procedural floor reflections and mist are decorative, not a physical simulation.
+function circuitFloor(){
+ ctx.save();ctx.beginPath();ctx.rect(0,275,1000,225);ctx.clip();
+ ctx.shadowBlur=0;ctx.lineWidth=.7;
+ surface([[-4,-.04,-4],[4,-.04,-4],[4,-.04,4],[-4,-.04,4]],'#020407','#101b25');
+ for(let i=-18;i<=18;i++){
+  const k=i*.18;
+  line([k,-.03,-3.3],[k,-.03,3.3],'#10202b');
+  line([-3.3,-.03,k],[3.3,-.03,k],'#101a24');
+  for(let j=-8;j<=8;j++){
+   if((i+j)%3)continue;
+   const z=j*.37;
+   line([k,-.02,z],[k+.11,-.02,z],'#77603b');
+   line([k+.11,-.02,z],[k+.11,-.02,z+.15],'#334657');
+  }
+ }
+ // Broken amber and cyan streaks suggest a polished, imperfect circuit floor.
+ for(let i=0;i<80;i++){
+  const x=275+(i*83)%450,y=336+(i*19)%100;
+  ctx.strokeStyle=i%4?'rgba(218,158,60,.18)':'rgba(91,204,255,.28)';
+  ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+3+(i%5),y+8+(i%13));ctx.stroke();
+ }
+ ctx.save();ctx.translate(500,352);ctx.scale(1,.25);
+ const reflection=ctx.createRadialGradient(0,0,1,0,0,180);
+ reflection.addColorStop(0,'rgba(140,221,255,.25)');reflection.addColorStop(.25,'rgba(45,128,199,.13)');reflection.addColorStop(1,'rgba(0,0,0,0)');
+ ctx.fillStyle=reflection;ctx.fillRect(-180,-180,360,360);ctx.restore();ctx.restore();
+}
+function blueMist(){
+ ctx.save();ctx.globalCompositeOperation='screen';
+ for(let i=0;i<7;i++){
+  const x=270+i*76+Math.sin(phase*Math.PI*2+i)*8,y=318+Math.sin(i*2)*15;
+  ctx.save();ctx.translate(x,y);ctx.scale(1,.38);
+  const fog=ctx.createRadialGradient(0,0,2,0,0,105);
+  fog.addColorStop(0,'rgba(32,126,203,.13)');fog.addColorStop(.45,'rgba(12,64,119,.08)');fog.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=fog;ctx.fillRect(-105,-105,210,210);ctx.restore();
+ }
+ ctx.restore();
+}
+function draw(){
+ ctx.globalCompositeOperation='source-over';ctx.shadowBlur=0;ctx.fillStyle='#000000';ctx.fillRect(0,0,1000,500);
+ circuitFloor();blueMist();
  const pyramid=[[0,1.35,0],[-.92,.12,-.92],[.92,.12,-.92],[.92,.12,.92],[-.92,.12,.92]];
+ // A dark reflected silhouette anchors the pyramid to its polished floor.
+ ctx.save();ctx.translate(0,536.25);ctx.scale(1,-.65);ctx.globalAlpha=.12;
+ surface([pyramid[0],pyramid[1],pyramid[2]],'#0a1721','#b88637');
+ surface([pyramid[0],pyramid[2],pyramid[3]],'#0a1721','#b88637');ctx.restore();
  energyCore(pyramid);
+ const corners=pyramid.slice(1);
+ ctx.shadowColor='#ffad32';ctx.shadowBlur=16;ctx.lineWidth=3;
+ for(let i=0;i<4;i++)line(corners[i],corners[(i+1)%4],'#ffc15b');
+ ctx.lineWidth=1;ctx.shadowBlur=8;
+ for(let i=0;i<4;i++)for(let n=0;n<24;n++){
+  const a=corners[i],b=corners[(i+1)%4],t=n/24;
+  const p=a.map((v,k)=>v+(b[k]-v)*t);
+  line(p,[p[0],p[1]-.035,p[2]],'#ffe0a0');
+ }
+ blueMist();
  ctx.shadowBlur=0;ctx.fillStyle='#b7f5ff';ctx.textAlign='center';ctx.font='bold 22px monospace';ctx.fillText('H200 / CONCEPT',500,435);ctx.font='14px monospace';ctx.fillText('BROWSER SIMULATION · NO HARDWARE CONNECTED',500,462);
 }
 function update(){try{const values=Object.fromEntries(Object.keys(defaults).map(k=>[k,document.getElementById(k).value.trim()===''?NaN:Number(document.getElementById(k).value)]));const m=energyModel(values);document.getElementById('holo-readout').textContent=values.gpus.toLocaleString()+' assumed GPUs · Baseline facility '+m.baseline.facilityKW.toLocaleString()+' kW · Hypothetical custom silicon '+m.research.facilityKW.toLocaleString()+' kW (not an H200 modification)';}catch{document.getElementById('holo-readout').textContent='Enter valid assumptions below; no scenario result available.';}}
