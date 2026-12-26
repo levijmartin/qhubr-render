@@ -16,8 +16,18 @@ export function createServer() {
     if (!['GET', 'HEAD'].includes(req.method)) {
       res.writeHead(405, { Allow: 'GET, HEAD' }); res.end(); return;
     }
-    const entry = files.get((req.url || '/').split('?')[0]);
-    if (!entry) { res.writeHead(404); res.end('Not found'); return; }
+    const path = (req.url || '/').split('?')[0];
+    const entry = files.get(path);
+    if (!entry) {
+      try {
+        const data = await readFile(new URL('../dist/404.html', import.meta.url));
+        res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': data.length });
+        res.end(req.method === 'HEAD' ? undefined : data);
+      } catch {
+        res.writeHead(404); res.end('Not found');
+      }
+      return;
+    }
     try {
       const data = await readFile(new URL('../dist/' + entry[0], import.meta.url));
       res.writeHead(200, { 'Content-Type': entry[1], 'Content-Length': data.length });
