@@ -123,7 +123,9 @@ function energyCore(pyramid){
  const glow=ctx.createRadialGradient(x,y,1,x,y,35);
  glow.addColorStop(0,'rgba(255,255,255,1)');glow.addColorStop(.2,'rgba(160,235,255,.85)');glow.addColorStop(1,'rgba(30,150,255,0)');
  ctx.fillStyle=glow;ctx.beginPath();ctx.arc(x,y,35,0,Math.PI*2);ctx.fill();ctx.restore();
- ctx.shadowBlur=0;ctx.fillStyle='#bafaff';ctx.textAlign='center';ctx.font='12px monospace';ctx.fillText('QHUB PYRAMID / CONCEPT',500,407);
+ ctx.shadowBlur=0;ctx.fillStyle='#bafaff';ctx.textAlign='center';
+ const scale=Math.min(1,Math.max(.65,(canvas.clientWidth||1000)/1000));
+ ctx.font=(12*scale).toFixed(1)+'px monospace';ctx.fillText('QHUB PYRAMID / CONCEPT',500,407);
  ctx.shadowColor='#44ccff';ctx.shadowBlur=12;ctx.lineWidth=2;
 }
 // Procedural floor reflections and mist are decorative, not a physical simulation.
@@ -185,7 +187,10 @@ function draw(){
   line(p,[p[0],p[1]-.035,p[2]],'#ffe0a0');
  }
  blueMist();
- ctx.shadowBlur=0;ctx.fillStyle='#b7f5ff';ctx.textAlign='center';ctx.font='bold 22px monospace';ctx.fillText('H200 / CONCEPT',500,435);ctx.font='14px monospace';ctx.fillText('BROWSER SIMULATION · NO HARDWARE CONNECTED',500,462);
+ ctx.shadowBlur=0;ctx.fillStyle='#b7f5ff';ctx.textAlign='center';
+ const labelScale=Math.min(1,Math.max(.55,(canvas.clientWidth||1000)/1000));
+ ctx.font='bold '+(22*labelScale).toFixed(1)+'px monospace';ctx.fillText('H200 / CONCEPT',500,435);
+ ctx.font=(14*labelScale).toFixed(1)+'px monospace';ctx.fillText('BROWSER SIMULATION · NO HARDWARE CONNECTED',500,462);
 }
 function update(){try{const values=Object.fromEntries(Object.keys(defaults).map(k=>[k,document.getElementById(k).value.trim()===''?NaN:Number(document.getElementById(k).value)]));const m=energyModel(values);document.getElementById('holo-readout').textContent=values.gpus.toLocaleString()+' assumed GPUs · Baseline facility '+m.baseline.facilityKW.toLocaleString()+' kW · Hypothetical custom silicon '+m.research.facilityKW.toLocaleString()+' kW (not an H200 modification)';}catch{document.getElementById('holo-readout').textContent='Enter valid assumptions below; no scenario result available.';}}
 function frame(t){if(!paused&&drag===null&&!document.hidden){const elapsed=Math.max(0,Math.min(t-last,50));angle+=elapsed*.00025;phase=(phase+elapsed*.00022)%1;draw();}last=t;requestAnimationFrame(frame);}
